@@ -5,6 +5,7 @@
 #include "spi.h"
 #include "timer.h"
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #define ST7789_CMD_SLPOUT 0x11u
@@ -129,6 +130,45 @@ void display_draw_pixel(uint16_t x, uint16_t y, uint16_t color) {
     display_begin();
     display_write_command(ST7789_CMD_RAMWR);
     display_write_color(color);
+    display_end();
+}
+
+void display_blit(uint16_t x, uint16_t y, uint16_t width, uint16_t height,
+                  const uint8_t *pixels) {
+    if (width == 0u || height == 0u) {
+        return;
+    }
+    if (x >= DISPLAY_WIDTH || y >= DISPLAY_HEIGHT) {
+        return;
+    }
+    if (pixels == NULL) {
+        return;
+    }
+
+    uint16_t available_width = DISPLAY_WIDTH - x;
+    uint16_t available_height = DISPLAY_HEIGHT - y;
+
+    if (available_width < width || available_height < height) {
+        return;
+    }
+
+    display_set_window(x, y, x + width - 1u, y + height - 1u);
+    display_begin();
+    display_write_command(ST7789_CMD_RAMWR);
+    gpio_set(DC_PIN);
+
+    uint32_t bytes = (uint32_t)width * height * 2u;
+
+    // transmit in chunks until complete
+    while (bytes > 0u) {
+        uint32_t chunk =
+            (bytes >= DISPLAY_BUFFER_SIZE) ? DISPLAY_BUFFER_SIZE : bytes;
+
+        spi_write_buffer(pixels, (uint16_t)chunk);
+        pixels += chunk;
+        bytes -= chunk;
+    }
+
     display_end();
 }
 

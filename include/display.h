@@ -43,4 +43,6 @@ void display_void_triangle(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1,
                            uint16_t x2, uint16_t y2, uint16_t color);
 void display_fill_triangle(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1,
                            uint16_t x2, uint16_t y2, uint16_t color);
+void display_blit(uint16_t x, uint16_t y, uint16_t width, uint16_t height,
+                  const uint8_t *pixels);
 #endif
