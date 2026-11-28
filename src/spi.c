@@ -17,7 +17,7 @@ void spi_init(void) {
         true); // keep external SPI flash deselected (active-low CS)
 
     SPIM0_CONFIG = SPIM_CONFIG_CPHA | SPIM_CONFIG_CPOL;
-    SPIM0_FREQUENCY = SPIM_FREQUENCY_1M;
+    SPIM0_FREQUENCY = SPIM_FREQUENCY_8M;
     SPIM0_PSEL_SCK = 2u;
     SPIM0_PSEL_MOSI = 3u;
     SPIM0_RXD_MAXCNT = 0u;

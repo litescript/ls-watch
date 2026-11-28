@@ -21,6 +21,7 @@
 #define SPIM_CONFIG_CPHA (1u << 1)
 #define SPIM_CONFIG_CPOL (1u << 2)
 #define SPIM_FREQUENCY_1M 0x10000000u
+#define SPIM_FREQUENCY_8M 0x80000000u
 #define SPIM_ENABLE_VALUE 7u
 
 #define SPIM0_ENABLE (*(volatile uint32_t *)SPIM0_ENABLE_ADDR)
