@@ -57,6 +57,7 @@ int main(void) {
     DisplayTime dis_clock = {0, 0, 0};
     font_draw_time(&sys_clock, CLOCK_X, CLOCK_Y, WHITE, BCOLOR, DISP_SCALE);
     uint32_t mask = 0xFFFFFFu;
+    font_draw_string(20u, 60u, "THE BOYS!", GREEN, BLACK, 1u);
 
 // assuming the loop exits when we expect, we get here, to configure GPIO
 #ifdef EMULATOR
@@ -102,7 +103,7 @@ int main(void) {
             battery_mv = averaged_battery_reading(8u);
             if (battery_mv == 0u) {
                 if (!battery_err_displayed) {
-                    font_draw_string(BATTERY_X, BATTERY_Y, "ERRR", YELLOW,
+                    font_draw_string(BATTERY_X, BATTERY_Y, "ERR ", YELLOW,
                                      BCOLOR, 3u);
                     battery_err_displayed = true;
                 }

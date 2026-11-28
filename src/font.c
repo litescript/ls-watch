@@ -107,6 +107,11 @@ static const uint8_t font_colon_5x7[7] = {
     0b00000, 0b00100, 0b00100, 0b00000, 0b00100, 0b00100, 0b00000,
 };
 
+// !
+static const uint8_t font_exclamation_5x7[7] = {
+    0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00000, 0b00100,
+};
+
 static void text_putc(TextCursor *cursor, char c) {
     font_draw_char((uint16_t)cursor->x, (uint16_t)cursor->y, c, cursor->color,
                    cursor->b_color, cursor->scale);
@@ -193,6 +198,8 @@ void font_draw_char(uint16_t x, uint16_t y, char character, uint16_t color,
         glyph = font_digits_5x7[character - '0'];
     } else if (character == ':') {
         glyph = font_colon_5x7;
+    } else if (character == '!') {
+        glyph = font_exclamation_5x7;
     } else {
         return;
     }
@@ -233,7 +240,13 @@ void font_draw_string(uint16_t x, uint16_t y, const char *string,
     uint32_t adv = 0u;
 
     while (string[index] != '\0') {
-        if ((uint32_t)x + adv > DISPLAY_WIDTH - 5u) {
+        uint32_t char_x = (uint32_t)x + adv;
+        uint32_t char_width = 6u * scale;
+
+        if (char_x + char_width > DISPLAY_WIDTH) {
+            return;
+        }
+        if ((uint32_t)y + 7u * scale > DISPLAY_HEIGHT) {
             return;
         }
 
