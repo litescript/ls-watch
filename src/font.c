@@ -7,6 +7,12 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define GLYPH_WIDTH 5u
+#define GLYPH_HEIGHT 7u
+#define GLYPH_MAX_SCALE 3u
+#define GLYPH_BUFFER_MAX_SIZE                                                  \
+    (GLYPH_WIDTH * GLYPH_HEIGHT * GLYPH_MAX_SCALE * GLYPH_MAX_SCALE * 2u)
+
 // big ass character struct
 static const uint8_t font_5x7[26][7] = {
     // A
@@ -171,7 +177,7 @@ void font_draw_time(ClockTime *time, uint16_t x, uint16_t y, uint16_t color,
 
 void font_draw_char(uint16_t x, uint16_t y, char character, uint16_t color,
                     uint8_t scale) {
-    if (scale == 0) {
+    if (scale == 0 || scale > GLYPH_MAX_SCALE) {
         return;
     }
 
@@ -187,15 +193,31 @@ void font_draw_char(uint16_t x, uint16_t y, char character, uint16_t color,
         return;
     }
 
+    uint8_t scaled_width = GLYPH_WIDTH * scale;
+    uint8_t scaled_height = GLYPH_HEIGHT * scale;
+    uint8_t glyph_buffer[GLYPH_BUFFER_MAX_SIZE];
+
     for (uint8_t row = 0; row < 7; row++) {
         for (uint8_t column = 0; column < 5; column++) {
             uint8_t mask = (uint8_t)(1u << (4u - column));
-            if (glyph[row] & mask) {
-                display_fill_rect(x + column * scale, y + row * scale, scale,
-                                  scale, color);
+
+            uint16_t pixel_color = (glyph[row] & mask) ? color : 0x0000u;
+            for (uint8_t sy = 0; sy < scale; sy++) {
+                for (uint8_t sx = 0; sx < scale; sx++) {
+                    uint16_t px = column * scale + sx;
+                    uint16_t py = row * scale + sy;
+                    uint32_t offset = (py * scaled_width + px) * 2u;
+
+                    glyph_buffer[offset] =
+                        (uint8_t)(pixel_color >> 8); // high byte
+                    glyph_buffer[offset + 1u] =
+                        (uint8_t)(pixel_color & 0xFFu); // low byte
+                }
             }
         }
     }
+
+    display_blit(x, y, scaled_width, scaled_height, glyph_buffer);
 }
 
 void font_draw_string(uint16_t x, uint16_t y, const char *string,
