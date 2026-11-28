@@ -109,7 +109,7 @@ static const uint8_t font_colon_5x7[7] = {
 
 static void text_putc(TextCursor *cursor, char c) {
     font_draw_char((uint16_t)cursor->x, (uint16_t)cursor->y, c, cursor->color,
-                   cursor->scale);
+                   cursor->b_color, cursor->scale);
 
     cursor->x += 6u * cursor->scale;
 }
@@ -141,7 +141,7 @@ static void printdec(TextCursor *cursor, uint32_t number) {
 // }
 
 void font_draw_uint(uint16_t x, uint16_t y, uint32_t number, uint16_t color,
-                    uint8_t scale) {
+                    uint16_t b_color, uint8_t scale) {
     if (scale == 0u) {
         return;
     }
@@ -151,6 +151,7 @@ void font_draw_uint(uint16_t x, uint16_t y, uint32_t number, uint16_t color,
         .y = y,
         .start_x = x,
         .color = color,
+        .b_color = b_color,
         .scale = scale,
     };
 
@@ -158,25 +159,28 @@ void font_draw_uint(uint16_t x, uint16_t y, uint32_t number, uint16_t color,
 }
 
 void font_draw_two_digits(uint16_t x, uint16_t y, uint8_t value, uint16_t color,
-                          uint8_t scale) {
-    font_draw_char(x, y, '0' + (value / 10u), color, scale);
-    font_draw_char(x + 6u * scale, y, '0' + (value % 10u), color, scale);
+                          uint16_t b_color, uint8_t scale) {
+    font_draw_char(x, y, '0' + (value / 10u), color, b_color, scale);
+    font_draw_char(x + 6u * scale, y, '0' + (value % 10u), color, b_color,
+                   scale);
 }
 
 void font_draw_time(ClockTime *time, uint16_t x, uint16_t y, uint16_t color,
-                    uint8_t scale) {
+                    uint16_t b_color, uint8_t scale) {
     if (scale == 0u) {
         return;
     }
-    font_draw_two_digits(x, y, time->hours, color, scale);
-    font_draw_char(x + 12u * scale, y, ':', color, scale);
-    font_draw_two_digits(x + 18u * scale, y, time->minutes, color, scale);
-    font_draw_char(x + 30u * scale, y, ':', color, scale);
-    font_draw_two_digits(x + 36u * scale, y, time->seconds, color, scale);
+    font_draw_two_digits(x, y, time->hours, color, b_color, scale);
+    font_draw_char(x + 12u * scale, y, ':', color, b_color, scale);
+    font_draw_two_digits(x + 18u * scale, y, time->minutes, color, b_color,
+                         scale);
+    font_draw_char(x + 30u * scale, y, ':', color, b_color, scale);
+    font_draw_two_digits(x + 36u * scale, y, time->seconds, color, b_color,
+                         scale);
 }
 
 void font_draw_char(uint16_t x, uint16_t y, char character, uint16_t color,
-                    uint8_t scale) {
+                    uint16_t b_color, uint8_t scale) {
     if (scale == 0 || scale > GLYPH_MAX_SCALE) {
         return;
     }
@@ -201,7 +205,7 @@ void font_draw_char(uint16_t x, uint16_t y, char character, uint16_t color,
         for (uint8_t column = 0; column < 5; column++) {
             uint8_t mask = (uint8_t)(1u << (4u - column));
 
-            uint16_t pixel_color = (glyph[row] & mask) ? color : 0x0000u;
+            uint16_t pixel_color = (glyph[row] & mask) ? color : b_color;
             for (uint8_t sy = 0; sy < scale; sy++) {
                 for (uint8_t sx = 0; sx < scale; sx++) {
                     uint16_t px = column * scale + sx;
@@ -221,7 +225,7 @@ void font_draw_char(uint16_t x, uint16_t y, char character, uint16_t color,
 }
 
 void font_draw_string(uint16_t x, uint16_t y, const char *string,
-                      uint16_t color, uint8_t scale) {
+                      uint16_t color, uint16_t b_color, uint8_t scale) {
     if (scale == 0) {
         return;
     }
@@ -233,7 +237,7 @@ void font_draw_string(uint16_t x, uint16_t y, const char *string,
             return;
         }
 
-        font_draw_char(x + adv, y, string[index], color, scale);
+        font_draw_char(x + adv, y, string[index], color, b_color, scale);
         adv += 6u * scale;
         index++;
     }

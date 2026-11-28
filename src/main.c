@@ -17,10 +17,12 @@
 #define YELLOW 0xFFE0u
 #define BLACK 0x0000u
 
+#define BCOLOR BLACK
+
 #define CLOCK_X 20u
 #define CLOCK_Y 20u
 #define DISP_SCALE 2u
-#define BATTERY_X 100u
+#define BATTERY_X 20u
 #define BATTERY_Y 100u
 #define BATTERY_SCALE 3u
 
@@ -49,11 +51,11 @@ int main(void) {
 
     display_init();
     // get crazy with the cheez-whiz
-    display_clear(BLACK); // black screen
+    display_clear(BCOLOR); // black screen
 
     ClockTime sys_clock = {0, 0, 0, 0};
     DisplayTime dis_clock = {0, 0, 0};
-    font_draw_time(&sys_clock, CLOCK_X, CLOCK_Y, WHITE, DISP_SCALE);
+    font_draw_time(&sys_clock, CLOCK_X, CLOCK_Y, WHITE, BCOLOR, DISP_SCALE);
     uint32_t mask = 0xFFFFFFu;
 
 // assuming the loop exits when we expect, we get here, to configure GPIO
@@ -78,24 +80,18 @@ int main(void) {
         clock_update(&sys_clock, elapsed_ticks);
         previous_ticks = current_ticks;
         if (sys_clock.seconds != dis_clock.seconds) {
-            display_fill_rect(CLOCK_X + (6 * (6 * DISP_SCALE)), CLOCK_Y,
-                              2 * (6 * DISP_SCALE), 7 * DISP_SCALE, BLACK);
             font_draw_two_digits(CLOCK_X + (6 * (6 * DISP_SCALE)), CLOCK_Y,
-                                 sys_clock.seconds, WHITE, DISP_SCALE);
+                                 sys_clock.seconds, WHITE, BCOLOR, DISP_SCALE);
             dis_clock.seconds = sys_clock.seconds;
         }
         if (sys_clock.minutes != dis_clock.minutes) {
-            display_fill_rect(CLOCK_X + (3 * (6 * DISP_SCALE)), CLOCK_Y,
-                              2 * (6 * DISP_SCALE), 7 * DISP_SCALE, BLACK);
             font_draw_two_digits(CLOCK_X + (3 * (6 * DISP_SCALE)), CLOCK_Y,
-                                 sys_clock.minutes, WHITE, DISP_SCALE);
+                                 sys_clock.minutes, WHITE, BCOLOR, DISP_SCALE);
             dis_clock.minutes = sys_clock.minutes;
         }
         if (sys_clock.hours != dis_clock.hours) {
-            display_fill_rect(CLOCK_X, CLOCK_Y, 2 * (6 * DISP_SCALE),
-                              7 * DISP_SCALE, BLACK);
             font_draw_two_digits(CLOCK_X, CLOCK_Y, sys_clock.hours, WHITE,
-                                 DISP_SCALE);
+                                 BCOLOR, DISP_SCALE);
             dis_clock.hours = sys_clock.hours;
         }
 
@@ -106,19 +102,14 @@ int main(void) {
             battery_mv = averaged_battery_reading(8u);
             if (battery_mv == 0u) {
                 if (!battery_err_displayed) {
-                    display_fill_rect(BATTERY_X, BATTERY_Y,
-                                      DISPLAY_WIDTH - BATTERY_X,
-                                      7 * BATTERY_SCALE, BLACK);
-                    font_draw_string(BATTERY_X, BATTERY_Y, "ERR", YELLOW, 3u);
+                    font_draw_string(BATTERY_X, BATTERY_Y, "ERRR", YELLOW,
+                                     BCOLOR, 3u);
                     battery_err_displayed = true;
                 }
             } else {
                 if (battery_err_displayed || battery_mv != last_battery_mv) {
-                    display_fill_rect(BATTERY_X, BATTERY_Y,
-                                      DISPLAY_WIDTH - BATTERY_X,
-                                      7 * BATTERY_SCALE, BLACK);
                     font_draw_uint(BATTERY_X, BATTERY_Y, (uint32_t)battery_mv,
-                                   YELLOW, BATTERY_SCALE);
+                                   YELLOW, BCOLOR, BATTERY_SCALE);
                     battery_err_displayed = false;
                 }
             }
