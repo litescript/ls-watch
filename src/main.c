@@ -57,7 +57,8 @@ int main(void) {
     DisplayTime dis_clock = {0, 0, 0};
     font_draw_time(&sys_clock, CLOCK_X, CLOCK_Y, WHITE, BCOLOR, DISP_SCALE);
     uint32_t mask = 0xFFFFFFu;
-    font_draw_string(20u, 60u, "THE BOYS!", GREEN, BLACK, 1u);
+    font_draw_string(20u, 60u, "A TEST STRING", GREEN, BLACK, 2u);
+    font_draw_string(20u, 80u, "FOR THE BOYS!", GREEN, BLACK, 1u);
 
 // assuming the loop exits when we expect, we get here, to configure GPIO
 #ifdef EMULATOR
